@@ -76,7 +76,10 @@
 }
 
 - (void)readChildrenOf:(NSTreeNode *)parentNode {
-	id parentObject = [[parentNode representedObject] value];
+    
+    NodeObject *rep = [parentNode representedObject];
+    
+	id parentObject = [rep value];
 	NSMutableArray *children = [parentNode mutableChildNodes];
 
 	if ([parentObject isKindOfClass:[NSMutableArray class]]) {

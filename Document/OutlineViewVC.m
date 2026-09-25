@@ -74,8 +74,8 @@ static NSNumberFormatter *numberFormatter = nil;
 	// Prepare cells for the value column
 	buttonCell = [NSButtonCell new];
 	[buttonCell setTitle:@""];
-	[buttonCell setControlSize:NSSmallControlSize];
-	[buttonCell setButtonType:NSSwitchButton];
+    [buttonCell setControlSize:NSControlSizeSmall];
+    [buttonCell setButtonType:NSButtonTypeSwitch];
 	
 	numberCell = [[valueColumn dataCell] copy];
 	[numberCell setFormatter:numberFormatter];
@@ -222,7 +222,7 @@ objectValueForTableColumn:(NSTableColumn *)tableColumn
 		// If it doesn't belong to a dictionary then it belongs to an array. Return its position within the array
 		NSIndexPath *indexPath = [node indexPath];
 		NSUInteger position = [indexPath indexAtPosition:[indexPath length] - 1];
-		return [NSString stringWithFormat:NSLocalizedString(@"Item %u", @""), position];
+        return [NSString stringWithFormat:NSLocalizedString(@"Item %lu", @""), (unsigned long)position];
 	}
 	/***** Type column *****/
 	else if (tableColumn == typeColumn) {
@@ -238,7 +238,7 @@ objectValueForTableColumn:(NSTableColumn *)tableColumn
 		if ([object typeIsCollection]) {
 			NSUInteger count = [[node childNodes] count];
 			if (count == 1) return [NSString stringWithString:NSLocalizedString(@"(1 item)", @"")];
-			return [NSString stringWithFormat:NSLocalizedString(@"(%d items)", @""), count];
+            return [NSString stringWithFormat:NSLocalizedString(@"(%lu items)", @""), (unsigned long)count];
 		}
 		// Null shows, erm, null
 		else if (object.type == kNodeObjectTypeNull) return NSLocalizedString(@"(null)", @"");
@@ -358,7 +358,7 @@ objectValueForTableColumn:(NSTableColumn *)tableColumn
 		NSString *newKey;
 		BOOL foundKey;
 		do {
-			newKey = [NSString stringWithFormat:NSLocalizedString(@"New item %u", @""), i++];
+            newKey = [NSString stringWithFormat:NSLocalizedString(@"New item %lu", @""), (unsigned long)i++];
 			foundKey = [[parentNode childNodes] indexOfObjectPassingTest:^(NSTreeNode *node, NSUInteger idx, BOOL *stop) {
 				NodeObject *obj = [node representedObject];
 				if ([obj.key isEqualToString:newKey]) {
@@ -506,43 +506,44 @@ objectValueForTableColumn:(NSTableColumn *)tableColumn
 - (BOOL)control:(NSControl *)control textView:(NSTextView *)textView doCommandBySelector:(SEL)command {
 	// We want to modify the behaviour of Tab (should skip to the next row(s), first focusable column if any)...
 	if (command == @selector(insertTab:) && outlineView.lastFocusedColumn == kValueColumnIndex) {
-		NSUInteger rowCount = [outlineView numberOfRows];
-		NSUInteger colCount = [[outlineView tableColumns] count];
+//		NSUInteger rowCount = [outlineView numberOfRows];
+//		NSUInteger colCount = [[outlineView tableColumns] count];
 		
-		for (NSUInteger row = [outlineView selectedRow] + 1; row < rowCount; ++row) {
-			for (NSUInteger columnIndex = 0; columnIndex < colCount; ++columnIndex) {
-				NSCell *cell = [outlineView preparedCellAtColumn:columnIndex row:row];
-				
-				if ([outlineView shouldFocusCell:cell atColumn:columnIndex row:row]) {
-					[outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
-					[outlineView editColumn:columnIndex row:row withEvent:nil select:YES];				
-					return YES;
-				}
-			}
-		}
+//		for (NSUInteger row = [outlineView selectedRow] + 1; row < rowCount; ++row) {
+//			for (NSUInteger columnIndex = 0; columnIndex < colCount; ++columnIndex) {
+//				
+//                NSCell *cell = [outlineView preparedCellAtColumn:columnIndex row:row];
+//				
+//				if ([outlineView shouldFocusCell:cell atColumn:columnIndex row:row]) {
+//					[outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+//					[outlineView editColumn:columnIndex row:row withEvent:nil select:YES];				
+//					return YES;
+//				}
+//			}
+//		}
 	}
 	// ...and Backtab (should skip to the previous focusable column, possibly at a previous row)
 	else if (command == @selector(insertBacktab:)) {
-		NSUInteger lastColumn = [[outlineView tableColumns] count] - 1;
+//		NSUInteger lastColumn = [[outlineView tableColumns] count] - 1;
 //		NSInteger columnIndex = outlineView.lastFocusedColumn - 1;
-		NSInteger columnIndex = [outlineView focusedColumn] - 1;
+        NSInteger columnIndex = 0;// [outlineView focusedColumn] - 1;
 		
 		NSLog(@"back tabbing, first candidate = %ld", columnIndex);
 		
-		for (NSInteger row = [outlineView selectedRow]; row >= 0; --row) {
-			while (columnIndex >= 0) {
-				NSCell *cell = [outlineView preparedCellAtColumn:columnIndex row:row];
-				
-				if ([outlineView shouldFocusCell:cell atColumn:columnIndex row:row]) {
-					[outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
-					[outlineView editColumn:columnIndex row:row withEvent:nil select:YES];				
-					return YES;
-				}
-				--columnIndex;
-			}
-			
-			columnIndex = lastColumn;
-		}		
+//		for (NSInteger row = [outlineView selectedRow]; row >= 0; --row) {
+//			while (columnIndex >= 0) {
+//				NSCell *cell = [outlineView preparedCellAtColumn:columnIndex row:row];
+//				
+//				if ([outlineView shouldFocusCell:cell atColumn:columnIndex row:row]) {
+//					[outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+//					[outlineView editColumn:columnIndex row:row withEvent:nil select:YES];				
+//					return YES;
+//				}
+//				--columnIndex;
+//			}
+//			
+//			columnIndex = lastColumn;
+//		}		
 	}
 
 	
